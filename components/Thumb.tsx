@@ -21,9 +21,10 @@ type Props = {
   radius?: number;
   children?: React.ReactNode;
   style?: React.CSSProperties;
+  thumbUrl?: string;
 };
 
-export function Thumb({ seed = 0, blur = false, label, radius = 14, children, style }: Props) {
+export function Thumb({ seed = 0, blur = false, label, radius = 14, children, style, thumbUrl }: Props) {
   return (
     <div
       style={{
@@ -31,7 +32,9 @@ export function Thumb({ seed = 0, blur = false, label, radius = 14, children, st
         inset: 0,
         borderRadius: radius,
         overflow: "hidden",
-        ...thumbBg(seed),
+        ...(thumbUrl
+          ? { backgroundImage: `url(${JSON.stringify(thumbUrl)})`, backgroundSize: "cover", backgroundPosition: "center" }
+          : thumbBg(seed)),
         filter: blur ? "blur(14px) saturate(1.1)" : "none",
         transform: blur ? "scale(1.08)" : "none",
         ...style,

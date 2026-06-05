@@ -1,12 +1,3 @@
-export const CATEGORIES = [
-  { name: "All", count: 0, icon: "grid" },
-  { name: "Countdown", count: 0, icon: "clock2" },
-  { name: "Edging", count: 0, icon: "flame" },
-  { name: "Teasing", count: 0, icon: "sparkle" },
-  { name: "ASMR", count: 0, icon: "volume" },
-  { name: "Roleplay", count: 0, icon: "bookmark" },
-] as const;
-
 export const SORTS = [
   { value: "recent", label: "Recently added" },
   { value: "rating", label: "Highest rated" },

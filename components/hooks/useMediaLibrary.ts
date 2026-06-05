@@ -10,9 +10,10 @@ type ApiResponse = {
   totalFav: number;
   totalLater: number;
   catCounts: Record<string, number>;
+  tags: string[];
 };
 
-const EMPTY: ApiResponse = { items: [], totalAll: 0, totalFav: 0, totalLater: 0, catCounts: {} };
+const EMPTY: ApiResponse = { items: [], totalAll: 0, totalFav: 0, totalLater: 0, catCounts: {}, tags: [] };
 
 /**
  * Owns the media list: fetching it for the current filters, the open-detail
@@ -128,12 +129,33 @@ export function useMediaLibrary(filters: FiltersApi) {
     [refetch, setView, setActiveCat]
   );
 
+  const updateEntry = React.useCallback(
+    async (id: string, entry: NewEntry): Promise<{ ok: boolean; error?: string }> => {
+      try {
+        const res = await fetch(`/api/media/${id}`, {
+          method: "PATCH",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(entry),
+        });
+        const json = await res.json().catch(() => ({}));
+        if (!res.ok) return { ok: false, error: json.error ?? `HTTP ${res.status}` };
+        setOpenMedia((cur) => (cur?._id === id ? { ...cur, ...json.item } : cur));
+        await refetch();
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: e instanceof Error ? e.message : "Network error" };
+      }
+    },
+    [refetch]
+  );
+
   return {
     items: data.items,
     totalAll: data.totalAll,
     totalFav: data.totalFav,
     totalLater: data.totalLater,
     catCounts: data.catCounts,
+    tags: data.tags,
     loading,
     error,
     openMedia,
@@ -143,5 +165,6 @@ export function useMediaLibrary(filters: FiltersApi) {
     toggleBookmark,
     shuffle,
     createEntry,
+    updateEntry,
   };
 }

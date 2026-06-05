@@ -2,7 +2,6 @@
 import * as React from "react";
 import { Icon } from "./Icon";
 import { Wordmark } from "./atoms";
-import { CATEGORIES } from "@/lib/data";
 import { useDashboard, type View } from "./DashboardContext";
 
 function Toggle({ on, onClick }: { on: boolean; onClick: () => void }) {
@@ -160,14 +159,14 @@ export function Sidebar() {
           Categories
         </div>
         <div style={{ display: "flex", flexDirection: "column", gap: 1 }}>
-          {CATEGORIES.slice(1).map((c) => {
-            const active = activeCat === c.name;
+          {Object.keys(catCounts).sort().map((name) => {
+            const active = activeCat === name;
             return (
               <button
-                key={c.name}
+                key={name}
                 onClick={() => {
                   // Toggle category; clear it returns to the current nav view.
-                  setActiveCat(active ? "All" : c.name);
+                  setActiveCat(active ? "All" : name);
                   if (!active && view !== "fav" && view !== "later") setView("all");
                   closeNav();
                 }}
@@ -186,10 +185,9 @@ export function Sidebar() {
                   textAlign: "left",
                 }}
               >
-                <Icon d={c.icon} size={15} style={{ opacity: 0.8 }} />
-                <span style={{ flex: 1 }}>{c.name}</span>
+                <span style={{ flex: 1 }}>{name}</span>
                 <span style={{ fontFamily: "var(--mono)", fontSize: 11, opacity: 0.5 }}>
-                  {catCounts[c.name] ?? 0}
+                  {catCounts[name] ?? 0}
                 </span>
               </button>
             );

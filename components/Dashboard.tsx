@@ -8,7 +8,6 @@ import { Icon } from "./Icon";
 import { MediaCard } from "./MediaCard";
 import { DetailLightbox } from "./DetailLightbox";
 import { AddEntryModal } from "./AddEntryModal";
-import { CATEGORIES } from "@/lib/data";
 import { DashboardProvider, useDashboard } from "./DashboardContext";
 
 export function Dashboard() {
@@ -35,6 +34,8 @@ function DashboardView() {
     showAdd,
     navOpen,
     setNavOpen,
+    catCounts,
+    editingMedia,
   } = useDashboard();
 
   const [showFilters, setShowFilters] = useState(false);
@@ -123,12 +124,12 @@ function DashboardView() {
           className="joi-scroll"
           style={{ display: "flex", gap: 9, overflowX: "auto", paddingBottom: 4 }}
         >
-          {CATEGORIES.map((c) => (
+          {["All", ...Object.keys(catCounts).sort()].map((name) => (
             <Chip
-              key={c.name}
-              label={c.name}
-              active={activeCat === c.name}
-              onClick={() => setActiveCat(c.name)}
+              key={name}
+              label={name}
+              active={activeCat === name}
+              onClick={() => setActiveCat(name)}
             />
           ))}
         </div>
@@ -275,7 +276,7 @@ function DashboardView() {
       </main>
 
       {openMedia && <DetailLightbox />}
-      {showAdd && <AddEntryModal />}
+      {(showAdd || editingMedia) && <AddEntryModal />}
     </div>
   );
 }

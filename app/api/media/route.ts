@@ -1,11 +1,9 @@
 import { NextRequest, NextResponse } from "next/server";
 import { connectMongo } from "@/lib/mongo";
 import { Media } from "@/lib/models/Media";
-import { CATEGORIES, durToSec } from "@/lib/data";
+import { durToSec } from "@/lib/data";
 
 export const dynamic = "force-dynamic";
-
-const VALID_CATS = CATEGORIES.filter((c) => c.name !== "All").map((c) => c.name);
 
 export async function GET(req: NextRequest) {
   await connectMongo();
@@ -46,18 +44,20 @@ export async function GET(req: NextRequest) {
     title: { title: 1 },
   };
 
-  const [items, totalAll, totalFav, totalLater, byCat] = await Promise.all([
+  const [items, totalAll, totalFav, totalLater, byCat, tagList] = await Promise.all([
     Media.find(filter).sort(sortMap[sort] || sortMap.recent).limit(200).lean(),
     Media.countDocuments({}),
     Media.countDocuments({ fav: true }),
     Media.countDocuments({ bookmark: true }),
     Media.aggregate([{ $group: { _id: "$cat", count: { $sum: 1 } } }]),
+    Media.distinct("tags"),
   ]);
 
   const catCounts: Record<string, number> = {};
   for (const row of byCat) catCounts[row._id as string] = row.count as number;
+  const tags = (tagList as string[]).filter(Boolean).sort();
 
-  return NextResponse.json({ items, totalAll, totalFav, totalLater, catCounts });
+  return NextResponse.json({ items, totalAll, totalFav, totalLater, catCounts, tags });
 }
 
 const DUR_RE = /^\d{1,2}:\d{2}(:\d{2})?$/;
@@ -77,7 +77,7 @@ export async function POST(req: NextRequest) {
     return NextResponse.json({ error: "A valid link (https://…) is required." }, { status: 400 });
   }
 
-  const cat = VALID_CATS.includes(body.cat) ? body.cat : VALID_CATS[0];
+  const cat = String(body.cat ?? "").trim() || "Uncategorized";
 
   let creator = String(body.creator ?? "").trim();
   if (!creator) creator = "@unknown";
@@ -94,6 +94,7 @@ export async function POST(req: NextRequest) {
         .slice(0, 8);
 
   const rating = Math.max(0, Math.min(5, Math.round(Number(body.rating) || 0)));
+  const thumb = String(body.thumb ?? "").trim();
 
   const doc = await Media.create({
     title,
@@ -104,6 +105,7 @@ export async function POST(req: NextRequest) {
     durSec: durToSec(dur),
     tags,
     rating,
+    thumb,
     fav: Boolean(body.fav),
     bookmark: Boolean(body.bookmark),
     hot: Boolean(body.hot),

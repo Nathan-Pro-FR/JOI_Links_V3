@@ -19,6 +19,7 @@ export function DetailLightbox() {
     setOpenMedia,
     toggleFav: onToggleFav,
     toggleBookmark: onToggleBookmark,
+    setEditingMedia,
   } = useDashboard();
   const onClose = React.useCallback(() => setOpenMedia(null), [setOpenMedia]);
 
@@ -71,7 +72,7 @@ export function DetailLightbox() {
             minWidth: 280,
           }}
         >
-          <Thumb seed={m.seed} radius={16} />
+          <Thumb seed={m.seed} thumbUrl={m.thumb} radius={16} />
           <a
             href={m.url}
             target="_blank"
@@ -278,6 +279,25 @@ export function DetailLightbox() {
               <Icon d="play" size={15} fill="#04201c" sw={0} />
               Open link
             </a>
+            <button
+              onClick={() => setEditingMedia(m)}
+              className="joi-glass transition-transform duration-200 hover:scale-105 active:scale-95"
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 13,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "var(--ink-2)",
+                border: "1px solid var(--glass-brd)",
+                background: "transparent",
+                cursor: "pointer",
+              }}
+              aria-label="Edit entry"
+            >
+              <Icon d="sliders" size={18} sw={1.5} />
+            </button>
             <button
               onClick={() => onToggleFav(m)}
               className="joi-glass transition-transform duration-200 hover:scale-105 active:scale-95"

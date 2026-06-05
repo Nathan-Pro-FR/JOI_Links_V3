@@ -17,6 +17,7 @@ export type Media = {
   fav: boolean;
   bookmark: boolean;
   url: string;
+  thumb?: string;
   seed: number;
   hot?: boolean;
 };
@@ -64,7 +65,7 @@ export function MediaCard({ m, index = 0 }: Props) {
           overflow: "hidden",
         }}
       >
-        <Thumb seed={m.seed} blur={blur} radius={12} />
+        <Thumb seed={m.seed} thumbUrl={m.thumb} blur={blur} radius={12} />
         <span
           style={{
             position: "absolute",
