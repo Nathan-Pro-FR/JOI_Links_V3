@@ -1,5 +1,5 @@
 "use client";
-import * as React from "react";
+import { useState, useEffect, useCallback } from "react";
 import type { Media } from "../MediaCard";
 import type { NewEntry } from "../AddEntryModal";
 import type { FiltersApi } from "./useFilters";
@@ -22,12 +22,12 @@ const EMPTY: ApiResponse = { items: [], totalAll: 0, totalFav: 0, totalLater: 0,
 export function useMediaLibrary(filters: FiltersApi) {
   const { debouncedQuery, activeCat, view, minRating, sortKey, setView, setActiveCat } = filters;
 
-  const [data, setData] = React.useState<ApiResponse>(EMPTY);
-  const [loading, setLoading] = React.useState(true);
-  const [error, setError] = React.useState<string | null>(null);
-  const [openMedia, setOpenMedia] = React.useState<Media | null>(null);
+  const [data, setData] = useState<ApiResponse>(EMPTY);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
+  const [openMedia, setOpenMedia] = useState<Media | null>(null);
 
-  const refetch = React.useCallback(async () => {
+  const refetch = useCallback(async () => {
     setLoading(true);
     setError(null);
     try {
@@ -49,11 +49,11 @@ export function useMediaLibrary(filters: FiltersApi) {
     }
   }, [debouncedQuery, activeCat, view, minRating, sortKey]);
 
-  React.useEffect(() => {
+  useEffect(() => {
     refetch();
   }, [refetch]);
 
-  const toggleFav = React.useCallback(
+  const toggleFav = useCallback(
     async (m: Media) => {
       const next = !m.fav;
       setData((d) => ({
@@ -78,7 +78,7 @@ export function useMediaLibrary(filters: FiltersApi) {
     [refetch, view]
   );
 
-  const toggleBookmark = React.useCallback(
+  const toggleBookmark = useCallback(
     async (m: Media) => {
       const next = !m.bookmark;
       setData((d) => ({
@@ -103,11 +103,11 @@ export function useMediaLibrary(filters: FiltersApi) {
     [refetch, view]
   );
 
-  const shuffle = React.useCallback(() => {
+  const shuffle = useCallback(() => {
     setData((d) => ({ ...d, items: [...d.items].sort(() => Math.random() - 0.5) }));
   }, []);
 
-  const createEntry = React.useCallback(
+  const createEntry = useCallback(
     async (entry: NewEntry): Promise<{ ok: boolean; error?: string }> => {
       try {
         const res = await fetch("/api/media", {
@@ -129,7 +129,7 @@ export function useMediaLibrary(filters: FiltersApi) {
     [refetch, setView, setActiveCat]
   );
 
-  const updateEntry = React.useCallback(
+  const updateEntry = useCallback(
     async (id: string, entry: NewEntry): Promise<{ ok: boolean; error?: string }> => {
       try {
         const res = await fetch(`/api/media/${id}`, {
@@ -140,6 +140,24 @@ export function useMediaLibrary(filters: FiltersApi) {
         const json = await res.json().catch(() => ({}));
         if (!res.ok) return { ok: false, error: json.error ?? `HTTP ${res.status}` };
         setOpenMedia((cur) => (cur?._id === id ? { ...cur, ...json.item } : cur));
+        await refetch();
+        return { ok: true };
+      } catch (e) {
+        return { ok: false, error: e instanceof Error ? e.message : "Network error" };
+      }
+    },
+    [refetch]
+  );
+
+  const deleteEntry = useCallback(
+    async (id: string): Promise<{ ok: boolean; error?: string }> => {
+      try {
+        const res = await fetch(`/api/media/${id}`, { method: "DELETE" });
+        if (!res.ok) {
+          const json = await res.json().catch(() => ({}));
+          return { ok: false, error: json.error ?? `HTTP ${res.status}` };
+        }
+        setOpenMedia((cur) => (cur?._id === id ? null : cur));
         await refetch();
         return { ok: true };
       } catch (e) {
@@ -166,5 +184,6 @@ export function useMediaLibrary(filters: FiltersApi) {
     shuffle,
     createEntry,
     updateEntry,
+    deleteEntry,
   };
 }
