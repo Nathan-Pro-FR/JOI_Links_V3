@@ -25,6 +25,7 @@ export const ICON_PATHS: Record<string, string> = {
   menu: "M2.5 4.5h11M2.5 8h11M2.5 11.5h11",
   volume: "M3 6.5h2L8 4v8L5 9.5H3zM10.5 6a3 3 0 010 4",
   check: "M3 8l3 3 6-6",
+  trash: "M3 4.5h10M6.5 4.5V3a1 1 0 011-1h1a1 1 0 011 1v1.5M4.5 4.5l.6 8a1 1 0 001 .9h3.8a1 1 0 001-.9l.6-8M7 7.5v4M9 7.5v4",
 };
 
 type Props = {

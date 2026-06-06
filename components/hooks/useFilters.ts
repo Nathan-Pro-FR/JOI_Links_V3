@@ -1,6 +1,7 @@
 "use client";
 import * as React from "react";
 import { useDebounced } from "./useDebounced";
+import { usePersistentState } from "./usePersistentState";
 
 export type View = "all" | "fav" | "recent" | "later";
 
@@ -8,10 +9,10 @@ export type View = "all" | "fav" | "recent" | "later";
 export function useFilters() {
   const [query, setQuery] = React.useState("");
   const debouncedQuery = useDebounced(query, 200);
-  const [view, setViewRaw] = React.useState<View>("all");
-  const [activeCat, setActiveCat] = React.useState<string>("All");
-  const [sortKey, setSortKey] = React.useState<string>("recent");
-  const [minRating, setMinRating] = React.useState<number>(0);
+  const [view, setViewRaw] = usePersistentState<View>("joi:filters:view", "all");
+  const [activeCat, setActiveCat] = usePersistentState<string>("joi:filters:cat", "All");
+  const [sortKey, setSortKey] = usePersistentState<string>("joi:filters:sort", "recent");
+  const [minRating, setMinRating] = usePersistentState<number>("joi:filters:minRating", 0);
 
   // Selecting "Recently added" also pins the sort.
   const setView = React.useCallback((v: View) => {

@@ -2,6 +2,7 @@
 import * as React from "react";
 import { useFilters } from "./hooks/useFilters";
 import { useMediaLibrary } from "./hooks/useMediaLibrary";
+import { usePersistentState } from "./hooks/usePersistentState";
 import type { Media } from "./MediaCard";
 
 export type { View } from "./hooks/useFilters";
@@ -29,7 +30,7 @@ export function useDashboard(): DashboardContextValue {
 export function DashboardProvider({ children }: { children: React.ReactNode }) {
   const filters = useFilters();
   const library = useMediaLibrary(filters);
-  const [privacyBlur, setPrivacyBlur] = React.useState(false);
+  const [privacyBlur, setPrivacyBlur] = usePersistentState<boolean>("joi:privacyBlur", false);
   const [showAdd, setShowAdd] = React.useState(false);
   const [editingMedia, setEditingMedia] = React.useState<Media | null>(null);
   const [navOpen, setNavOpen] = React.useState(false);

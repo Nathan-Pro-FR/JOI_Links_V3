@@ -1,5 +1,6 @@
 "use client";
 import * as React from "react";
+import {useState, useEffect, useCallback} from "react";
 import { Icon } from "./Icon";
 import { Thumb } from "./Thumb";
 import { StarRating } from "./atoms";
@@ -20,10 +21,24 @@ export function DetailLightbox() {
     toggleFav: onToggleFav,
     toggleBookmark: onToggleBookmark,
     setEditingMedia,
+    deleteEntry,
   } = useDashboard();
-  const onClose = React.useCallback(() => setOpenMedia(null), [setOpenMedia]);
+  const [deleting, setDeleting] = useState(false);
+  const [confirmDelete, setConfirmDelete] = useState(false);
+  const [deleteError, setDeleteError] = useState<string | null>(null);
+  const onClose = useCallback(() => {
+    setConfirmDelete(false);
+    setDeleteError(null);
+    setOpenMedia(null);
+  }, [setOpenMedia]);
 
-  React.useEffect(() => {
+  useEffect(() => {
+    setConfirmDelete(false);
+    setDeleteError(null);
+    setDeleting(false);
+  }, [m?._id]);
+
+  useEffect(() => {
     function onKey(e: KeyboardEvent) {
       if (e.key === "Escape") onClose();
     }
@@ -253,7 +268,84 @@ export function DetailLightbox() {
               </span>
             ))}
           </div>
-          <div style={{ marginTop: "auto", display: "flex", gap: 10 }}>
+          {confirmDelete && (
+            <div
+              className="animate-fade-in"
+              role="alertdialog"
+              aria-label="Confirm delete"
+              style={{
+                marginTop: "auto",
+                padding: 14,
+                borderRadius: 14,
+                border: "1px solid rgba(255,107,107,0.35)",
+                background: "rgba(255,107,107,0.08)",
+                display: "flex",
+                flexDirection: "column",
+                gap: 10,
+              }}
+            >
+              <div style={{ display: "flex", alignItems: "flex-start", gap: 10 }}>
+                <Icon d="trash" size={18} sw={1.5} style={{ color: "#ff6b6b", flexShrink: 0, marginTop: 1 }} />
+                <div style={{ fontSize: 13, lineHeight: 1.4, color: "var(--ink)" }}>
+                  Delete <strong style={{ fontWeight: 600 }}>{m.title}</strong>? This can&apos;t be undone.
+                </div>
+              </div>
+              {deleteError && (
+                <div style={{ fontSize: 12, color: "#ff6b6b", fontFamily: "var(--mono)" }}>
+                  {deleteError}
+                </div>
+              )}
+              <div style={{ display: "flex", gap: 8, justifyContent: "flex-end" }}>
+                <button
+                  onClick={() => setConfirmDelete(false)}
+                  disabled={deleting}
+                  className="transition-transform duration-200 hover:scale-[1.02] active:scale-95"
+                  style={{
+                    height: 34,
+                    padding: "0 14px",
+                    borderRadius: 10,
+                    background: "transparent",
+                    color: "var(--ink-2)",
+                    border: "1px solid var(--glass-brd)",
+                    fontSize: 13,
+                    fontWeight: 500,
+                    cursor: deleting ? "not-allowed" : "pointer",
+                  }}
+                >
+                  Cancel
+                </button>
+                <button
+                  onClick={async () => {
+                    if (deleting) return;
+                    setDeleting(true);
+                    setDeleteError(null);
+                    const res = await deleteEntry(m._id);
+                    if (!res.ok) {
+                      setDeleting(false);
+                      setDeleteError(res.error ?? "Failed to delete");
+                    }
+                  }}
+                  disabled={deleting}
+                  className="transition-transform duration-200 hover:scale-[1.02] active:scale-95"
+                  style={{
+                    height: 34,
+                    padding: "0 14px",
+                    borderRadius: 10,
+                    background: "#ff6b6b",
+                    color: "#1a0606",
+                    border: "none",
+                    fontSize: 13,
+                    fontWeight: 600,
+                    cursor: deleting ? "wait" : "pointer",
+                    opacity: deleting ? 0.7 : 1,
+                  }}
+                >
+                  {deleting ? "Deleting…" : "Delete"}
+                </button>
+              </div>
+            </div>
+          )}
+          <div style={{ marginTop: confirmDelete ? 0 : "auto", display: "flex", gap: 10 }}>
             <a
               href={m.url}
               target="_blank"
@@ -323,6 +415,30 @@ export function DetailLightbox() {
                 fill={m.fav ? "var(--accent)" : "none"}
                 sw={1.5}
               />
+            </button>
+            <button
+              onClick={() => {
+                setDeleteError(null);
+                setConfirmDelete((v) => !v);
+              }}
+              disabled={deleting}
+              className="joi-glass transition-transform duration-200 hover:scale-105 active:scale-95"
+              style={{
+                width: 44,
+                height: 44,
+                borderRadius: 13,
+                display: "flex",
+                alignItems: "center",
+                justifyContent: "center",
+                color: "#ff6b6b",
+                border: "1px solid var(--glass-brd)",
+                background: "transparent",
+                cursor: deleting ? "wait" : "pointer",
+                opacity: deleting ? 0.6 : 1,
+              }}
+              aria-label="Delete entry"
+            >
+              <Icon d="trash" size={18} sw={1.5} />
             </button>
             <button
               onClick={() => onToggleBookmark(m)}
